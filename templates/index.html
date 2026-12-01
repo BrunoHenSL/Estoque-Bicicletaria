@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bicicletaria Severino</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome (Ícones) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- DataTables CSS (Busca, Paginação e Ordenação automática) -->
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+        /* Barra Superior */
+        .topbar {
+            background-color: #343a40;
+            color: #ffffff;
+            padding: 8px 20px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .topbar-brand,
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+
+        .topbar-brand {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .topbar-logo {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        /* Menu Lateral */
+        .sidebar {
+            width: 145px;
+            background-color: #f1f1f1;
+            min-height: calc(100vh - 44px);
+            border-right: 1px solid #dee2e6;
+            padding: 0;
+        }
+        .sidebar a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 10px;
+            color: #555;
+            text-decoration: none;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        .sidebar a i {
+            font-size: 26px;
+            margin-bottom: 6px;
+            color: #495057;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #e2e6ea;
+            color: #000;
+        }
+        /* Cards de Resumo (Estilo da Imagem) */
+        .stat-card-wrapper {
+            position: relative;
+            margin-top: 35px;
+        }
+        .stat-icon-circle {
+            width: 64px;
+            height: 64px;
+            background-color: #33495e;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 24px;
+            position: absolute;
+            top: -32px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+        .stat-card {
+            background-color: #33495e;
+            color: #ffffff;
+            text-align: center;
+            padding: 40px 15px 15px 15px;
+            border-radius: 2px;
+        }
+        .stat-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.9;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+        /* Tabela e Botões */
+        .section-title {
+            font-size: 24px;
+            color: #333;
+            margin: 25px 0 15px 0;
+            font-weight: 400;
+        }
+        .table th {
+            font-size: 13px;
+            color: #495057;
+            background-color: #fff;
+        }
+        .table td {
+            font-size: 13px;
+            vertical-align: middle;
+        }
+        .btn-xs {
+            padding: 3px 8px;
+            font-size: 11px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra Superior -->
+    <div class="topbar">
+        <div class="topbar-brand">
+            <img src="/imagem-topo" alt="Logo" class="topbar-logo">
+            <span>Bike Severo</span>
+        </div>
+        <div class="topbar-right">
+            <span>{{ data_atual }} | admin</span>
+        </div>
+    </div>
+
+    <div class="d-flex">
+        <!-- Menu Lateral -->
+        <div class="sidebar">
+            <a href="#"><i class="fas fa-tachometer-alt"></i>Gráfico</a>
+            <a href="#" class="active"><i class="fas fa-folder"></i>Inventário</a>
+            <a href="#" data-bs-toggle="modal" data-bs-target="#addItemModal"><i class="fas fa-plus"></i>Adicionar Item</a>
+            <a href="#"><i class="fas fa-calendar-alt"></i>Relatórios de Vendas</a>
+            <a href="#"><i class="fas fa-tags"></i>Categorias</a>
+            <a href="#"><i class="fas fa-user"></i>Gerenciar Conta</a>
+            <a href="#"><i class="fas fa-sign-out-alt"></i>Sair</a>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <div class="container-fluid p-4">
+            
+            <!-- 4 Cards Superiores -->
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="stat-card-wrapper">
+                        <div class="stat-icon-circle"><i class="fas fa-list"></i></div>
+                        <div class="stat-card">
+                            <div class="stat-title">TOTAL ITEMS</div>
+                            <div class="stat-value">{{ total_items }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card-wrapper">
+                        <div class="stat-icon-circle"><i class="fas fa-dollar-sign"></i></div>
+                        <div class="stat-card">
+                            <div class="stat-title">TOTAL VENDAS</div>
+                            <div class="stat-value">{{ total_sales }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card-wrapper">
+                        <div class="stat-icon-circle"><i class="fas fa-th"></i></div>
+                        <div class="stat-card">
+                            <div class="stat-title">CATEGORIAS DISPONÍVEIS</div>
+                            <div class="stat-value">{{ total_categories }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card-wrapper">
+                        <div class="stat-icon-circle"><i class="fas fa-users"></i></div>
+                        <div class="stat-card">
+                            <div class="stat-title">USUÁRIOS</div>
+                            <div class="stat-value">{{ total_users }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Título da Lista -->
+            <h2 class="section-title">Lista de Inventário</h2>
+
+            <!-- Tabela de Inventário -->
+            <div class="bg-white p-3 border rounded shadow-sm">
+                <table id="inventoryTable" class="table table-bordered table-hover w-100">
+                    <thead>
+                        <tr>
+                            <th width="4%">#</th>
+                            <th width="14%">Nome</th>
+                            <th width="14%">Categoria</th>
+                            <th width="26%">Descrição</th>
+                            <th width="10%">Quantidade</th>
+                            <th width="10%">Preço</th>
+                            <th width="22%">Alterações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.id }}</td>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.category }}</td>
+                            <td>{{ item.description }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>${{ "%.2f"|format(item.price) }}</td>
+                            <td>
+                                <!-- Botão Stock Entry -->
+                                <button class="btn btn-success btn-xs" data-bs-toggle="modal" data-bs-target="#stockModal{{ item.id }}">
+                                    Entrada de Estoque
+                                </button>
+                                <!-- Botão Update -->
+                                <button class="btn btn-primary btn-xs" data-bs-toggle="modal" data-bs-target="#updateModal{{ item.id }}">
+                                    Atualizar
+                                </button>
+                                <!-- Botão Delete -->
+                                <form action="/delete_item/{{ item.id }}" method="POST" class="d-inline" onsubmit="return confirm('Deseja excluir este item?');">
+                                    <button type="submit" class="btn btn-danger btn-xs">
+                                        <i class="fas fa-trash-alt"></i> Excluir
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        <!-- Modal Stock Entry -->
+                        <div class="modal fade" id="stockModal{{ item.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-sm">
+                                <form action="/stock_entry/{{ item.id }}" method="POST" class="modal-content">
+                                    <div class="modal-header">
+                                        <h6 class="modal-title">Stock Entry: {{ item.name }}</h6>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <label class="form-label">Quantidade a adicionar:</label>
+                                        <input type="number" name="add_quantity" class="form-control" min="1" required>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="submit" class="btn btn-success btn-sm">Confirmar</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Modal Update Item -->
+                        <div class="modal fade" id="updateModal{{ item.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <form action="/update_item/{{ item.id }}" method="POST" class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Atualizar Item</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-2">
+                                            <label class="form-label">Nome</label>
+                                            <input type="text" name="name" class="form-control" value="{{ item.name }}" required>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label">Categoria</label>
+                                            <select name="category" class="form-select">
+                                                {% for cat in categories %}
+                                                <option value="{{ cat.name }}" {% if cat.name == item.category %}selected{% endif %}>{{ cat.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label">Descrição</label>
+                                            <textarea name="description" class="form-control" rows="2">{{ item.description }}</textarea>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <label class="form-label">Quantidade</label>
+                                                <input type="number" name="quantity" class="form-control" value="{{ item.quantity }}" required>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label">Preço (R$)</label>
+                                                <input type="number" step="0.01" name="price" class="form-control" value="{{ item.price }}" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Add Item (Acionado pelo botão + Add Item no menu lateral) -->
+    <div class="modal fade" id="addItemModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form action="/add_item" method="POST" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar Novo Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <label class="form-label">Nome</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Categoria</label>
+                        <select name="category" class="form-select" required>
+                            {% for cat in categories %}
+                            <option value="{{ cat.name }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Descrição</label>
+                        <textarea name="description" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label">Quantidade Inicial</label>
+                            <input type="number" name="quantity" class="form-control" value="0" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Preço (R$)</label>
+                            <input type="number" step="0.01" name="price" class="form-control" value="0.00" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Salvar Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts JS -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#inventoryTable').DataTable({
+                "pageLength": 10,
+                "lengthMenu": [10, 25, 50, 100],
+                "language": {
+                    "search": "Pesquisar:",
+                    "lengthMenu": "Mostrar _MENU_ registros",
+                    "info": "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                    "infoEmpty": "Mostrando 0 a 0 de 0 registros",
+                    "infoFiltered": "(filtrado de _MAX_ registros no total)",
+                    "zeroRecords": "Nenhum item encontrado",
+                    "paginate": {
+                        "previous": "Anterior",
+                        "next": "Próximo"
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
